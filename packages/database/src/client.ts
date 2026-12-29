@@ -90,10 +90,25 @@ const prismaGlobal = globalThis as unknown as {
   prismaRenacer: PrismaClientSingleton | undefined
 }
 
-const prisma = prismaGlobal.prismaRenacer ?? prismaClientSingleton()
+const getPrismaClient = (): PrismaClientSingleton => {
+  if (!prismaGlobal.prismaRenacer) {
+    prismaGlobal.prismaRenacer = prismaClientSingleton()
+  }
 
-if (process.env.NODE_ENV !== 'production') {
-  prismaGlobal.prismaRenacer = prisma
+  return prismaGlobal.prismaRenacer
 }
+
+const prisma: PrismaClientSingleton = new Proxy({} as PrismaClientSingleton, {
+  get(_target, prop) {
+    if (prop === 'then') {
+      return undefined
+    }
+
+    const client = getPrismaClient()
+    const value: unknown = Reflect.get(client, prop, client)
+
+    return typeof value === 'function' ? value.bind(client) : value
+  },
+})
 
 export default prisma

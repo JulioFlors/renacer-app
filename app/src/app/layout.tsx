@@ -11,8 +11,33 @@ export const viewport: Viewport = {
   ],
 }
 
+function resolveMetadataBase(): URL {
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    'http://localhost:3000',
+  ]
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim()
+
+    if (!trimmed) {
+      continue
+    }
+
+    try {
+      return new URL(trimmed)
+    } catch {
+      continue
+    }
+  }
+
+  return new URL('http://localhost:3000')
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  metadataBase: resolveMetadataBase(),
   applicationName: 'Finca Renacer',
   appleWebApp: {
     capable: true,

@@ -37,7 +37,7 @@ export function PortalHeader({ variant }: PortalHeaderProps) {
           <div className="left-menu-wrapper pointer-events-auto">
             {variant === 'home' ? (
               <>
-                <Link className="focus-link" href="/">
+                <Link className="focus-link inline-flex items-center" href="/">
                   <RenacerLogo inverted />
                 </Link>
 

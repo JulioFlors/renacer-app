@@ -18,7 +18,6 @@ import {
 } from 'react-icons/io5'
 
 import {
-  Backdrop,
   BirdPixelAvatar,
   Button,
   Footer,
@@ -242,7 +241,7 @@ export function LoginView() {
   }
 
   const onSubmit = async (data: LoginFormInputs) => {
-    if (retryAfterSeconds > 0) return
+    if (isLoading || isPasskeyLoading || isRedirecting || retryAfterSeconds > 0) return
 
     setErrorMsg(null)
     setIsLoading(true)
@@ -314,7 +313,7 @@ export function LoginView() {
   }
 
   const handleEnrollPasskey = async (data: EnrollmentFormInputs) => {
-    if (!enrollmentState || isEnrollingPasskey) return
+    if (!enrollmentState || isEnrollingPasskey || isRedirecting) return
 
     setEnrollmentError(null)
     setIsEnrollingPasskey(true)
@@ -365,20 +364,20 @@ export function LoginView() {
   }
 
   const handleSkipEnrollment = () => {
-    if (!enrollmentState || isEnrollingPasskey) return
+    if (!enrollmentState || isEnrollingPasskey || isRedirecting) return
 
     navigateTo(enrollmentState.targetUrl)
   }
 
   const handleDismissEnrollment = () => {
-    if (!enrollmentState || isEnrollingPasskey) return
+    if (!enrollmentState || isEnrollingPasskey || isRedirecting) return
 
     dismissDevicePasskeyPrompt(enrollmentState.userId)
     navigateTo(enrollmentState.targetUrl)
   }
 
   const handlePasskeySignIn = async () => {
-    if (isLoading || isPasskeyLoading || retryAfterSeconds > 0) return
+    if (isLoading || isPasskeyLoading || isRedirecting || retryAfterSeconds > 0) return
 
     manualActionStartedRef.current = true
     setErrorMsg(null)
@@ -438,401 +437,402 @@ export function LoginView() {
     }
   }
 
-  const isAuthenticating = isLoading || isPasskeyLoading || isEnrollingPasskey || isRedirecting
-  const loadingText = isRedirecting
-    ? 'Redirigiendo'
-    : isEnrollingPasskey
-      ? 'Activando huella'
-      : isPasskeyLoading
-        ? 'Esperando dispositivo'
-        : 'Autenticando'
-
   return (
-    <>
-      <Backdrop visible={isAuthenticating} zIndex="z-50">
-        <div className="flex flex-col items-center gap-4 p-8">
-          <div className="text-primary h-12 w-12 animate-spin rounded-full border-4 border-current border-t-transparent" />
-          <span className="text-primary animate-pulse text-lg font-medium tracking-wide">
-            {loadingText}
-          </span>
-        </div>
-      </Backdrop>
+    <div className="bg-canvas relative min-h-dvh">
+      <PortalHeader variant="auth" />
 
-      <div className="bg-canvas relative min-h-dvh">
-        <PortalHeader variant="auth" />
+      <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+        {/* Columna izquierda: promoción de virtudes de la app */}
+        <section
+          aria-label="Acerca de Finca Renacer"
+          className="bg-hero-panel relative flex flex-col justify-between overflow-hidden pt-20 pb-0 text-white lg:pt-24 lg:pb-12"
+        >
+          {/* Resplandor sutil inferior */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-[140%] -translate-x-1/2 rounded-full opacity-25"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, var(--color-action) 0%, transparent 70%)',
+            }}
+          />
 
-        <main className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-          {/* Columna izquierda: promoción de virtudes de la app */}
-          <section
-            aria-label="Acerca de Finca Renacer"
-            className="bg-hero-panel relative flex flex-col justify-between overflow-hidden pt-20 pb-0 text-white lg:pt-24 lg:pb-12"
-          >
-            {/* Resplandor sutil inferior */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-[140%] -translate-x-1/2 rounded-full opacity-25"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, var(--color-action) 0%, transparent 70%)',
-              }}
-            />
+          <div className="relative z-10 mx-auto w-full max-w-[560px] px-6 pb-4 sm:px-10 lg:px-14 lg:pb-0 xl:px-16">
+            <div className="mx-auto w-full max-w-[440px]">
+              <h1 className="text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
+                Tu gallera y genética, sin complicaciones.
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                Organiza tus ejemplares, linajes e historial desde un solo cuaderno digital diseñado
+                para Finca Renacer.
+              </p>
 
-            <div className="relative z-10 mx-auto w-full max-w-[560px] px-6 pb-4 sm:px-10 lg:px-14 lg:pb-0 xl:px-16">
-              <div className="mx-auto w-full max-w-[440px]">
-                <h1 className="text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
-                  Tu gallera y genética, sin complicaciones.
-                </h1>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-                  Organiza tus ejemplares, linajes e historial desde un solo cuaderno digital
-                  diseñado para Finca Renacer.
-                </p>
-
-                {/* Toggle colapsable estilo GitHub: cerrado en móvil, abierto en desktop */}
-                <button
-                  aria-controls="login-features-list"
-                  aria-expanded={featuresOpen ?? undefined}
-                  className="focus-ring mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded text-sm font-medium text-blue-300 transition-[color,opacity] duration-200 hover:text-white"
-                  type="button"
-                  onClick={handleToggleFeatures}
-                >
-                  <span>¿Qué puedes hacer aquí?</span>
-                  <IoChevronDownOutline
-                    aria-hidden="true"
-                    className={clsx(
-                      'h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
-                      featuresOpen === null
-                        ? 'lg:rotate-180'
-                        : featuresOpen
-                          ? 'rotate-180'
-                          : 'rotate-0',
-                    )}
-                  />
-                </button>
-
-                <div
+              {/* Toggle colapsable estilo GitHub: cerrado en móvil, abierto en desktop */}
+              <button
+                aria-controls="login-features-list"
+                aria-expanded={featuresOpen ?? undefined}
+                className="focus-ring mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded text-sm font-medium text-blue-300 transition-[color,opacity] duration-200 hover:text-white"
+                type="button"
+                onClick={handleToggleFeatures}
+              >
+                <span>¿Qué puedes hacer aquí?</span>
+                <IoChevronDownOutline
+                  aria-hidden="true"
                   className={clsx(
-                    'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
+                    'h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
                     featuresOpen === null
-                      ? 'grid-rows-[0fr] opacity-0 lg:grid-rows-[1fr] lg:opacity-100'
+                      ? 'lg:rotate-180'
                       : featuresOpen
-                        ? 'grid-rows-[1fr] opacity-100'
-                        : 'grid-rows-[0fr] opacity-0',
+                        ? 'rotate-180'
+                        : 'rotate-0',
                   )}
-                  id="login-features-list"
-                >
-                  <div className="overflow-hidden">
-                    <ul
-                      className={clsx(
-                        'mt-4 space-y-3.5 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
-                        featuresOpen === null
-                          ? '-translate-y-1 lg:translate-y-0'
-                          : featuresOpen
-                            ? 'translate-y-0'
-                            : '-translate-y-1',
-                      )}
-                    >
-                      {FEATURE_HIGHLIGHTS.map((item) => (
-                        <li key={item.key} className="flex items-start gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-blue-300"
-                          >
-                            <IoCheckmarkOutline className="h-3.5 w-3.5" />
-                          </span>
-                          <div>
-                            <p className="text-sm font-semibold text-white">{item.title}</p>
-                            <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                              {item.description}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
+                />
+              </button>
 
-            {/* Escena serena de los 7 arquetipos de plumaje (solo desktop) */}
-            <div className="relative z-10 mx-auto mt-10 hidden w-full max-w-[560px] px-6 sm:px-10 lg:block lg:px-14 xl:px-16">
-              <div className="bg-hero-panel-subtle/60 mx-auto w-full max-w-[440px] rounded-2xl border border-white/10 p-4">
-                <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3">
-                  {PLUMAGE_OPTIONS.map((item, index) => (
-                    <div
-                      key={item.value}
-                      className="flex w-[92px] flex-col items-center gap-1.5 text-center"
-                    >
-                      <BirdPixelAvatar
-                        plumage={item.value}
-                        sex={index % 2 === 0 ? 'MALE' : 'FEMALE'}
-                        size="sm"
-                      />
-                      <span className="text-[11px] leading-tight font-medium text-slate-300">
-                        {item.shortLabel}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 border-t border-white/10 pt-2.5 text-center text-xs leading-relaxed text-slate-300">
-                  {PLUMAGE_OPTIONS.length} arquetipos de plumaje
-                </p>
-              </div>
-            </div>
-
-            {/* Pista de gallos en la división horizontal (móvil) */}
-            <div className="relative z-10 mt-2 w-full lg:hidden">
-              <PixelCoopWalkway variant="seam" />
-            </div>
-          </section>
-
-          {/* Columna derecha: formulario limpio + pista desktop + único footer */}
-          <section
-            aria-label="Acceso de usuario"
-            className="bg-canvas flex flex-col justify-between px-6 pt-8 pb-6 sm:px-10 lg:px-14 lg:pt-24 lg:pb-6 xl:px-20"
-          >
-            <div className="mx-auto w-full max-w-[440px] pb-6">
-              {enrollmentState ? (
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <IoCheckmarkCircleOutline aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Credenciales verificadas</span>
-                  </div>
-
-                  <h2 className="text-primary mt-4 text-2xl font-bold tracking-tight sm:text-[28px]">
-                    Activa el acceso con huella
-                  </h2>
-                  <p className="text-secondary mt-2 text-sm leading-relaxed">
-                    Usa la biometría de este dispositivo para iniciar sesión en Finca Renacer sin
-                    escribir tu contraseña la próxima vez.
-                  </p>
-
-                  <form
-                    noValidate
-                    className="mt-7 flex flex-col"
-                    onSubmit={handleEnrollmentSubmit(handleEnrollPasskey)}
+              <div
+                className={clsx(
+                  'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
+                  featuresOpen === null
+                    ? 'grid-rows-[0fr] opacity-0 lg:grid-rows-[1fr] lg:opacity-100'
+                    : featuresOpen
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'grid-rows-[0fr] opacity-0',
+                )}
+                id="login-features-list"
+              >
+                <div className="overflow-hidden">
+                  <ul
+                    className={clsx(
+                      'mt-4 space-y-3.5 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
+                      featuresOpen === null
+                        ? '-translate-y-1 lg:translate-y-0'
+                        : featuresOpen
+                          ? 'translate-y-0'
+                          : '-translate-y-1',
+                    )}
                   >
+                    {FEATURE_HIGHLIGHTS.map((item) => (
+                      <li key={item.key} className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-blue-300"
+                        >
+                          <IoCheckmarkOutline className="h-3.5 w-3.5" />
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-white">{item.title}</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
+                            {item.description}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Escena serena de los 7 arquetipos de plumaje (solo desktop) */}
+          <div className="relative z-10 mx-auto mt-10 hidden w-full max-w-[560px] px-6 sm:px-10 lg:block lg:px-14 xl:px-16">
+            <div className="bg-hero-panel-subtle/60 mx-auto w-full max-w-[440px] rounded-2xl border border-white/10 p-4">
+              <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3">
+                {PLUMAGE_OPTIONS.map((item, index) => (
+                  <div
+                    key={item.value}
+                    className="flex w-[92px] flex-col items-center gap-1.5 text-center"
+                  >
+                    <BirdPixelAvatar
+                      plumage={item.value}
+                      sex={index % 2 === 0 ? 'MALE' : 'FEMALE'}
+                      size="sm"
+                    />
+                    <span className="text-[11px] leading-tight font-medium text-slate-300">
+                      {item.shortLabel}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 border-t border-white/10 pt-2.5 text-center text-xs leading-relaxed text-slate-300">
+                {PLUMAGE_OPTIONS.length} arquetipos de plumaje
+              </p>
+            </div>
+          </div>
+
+          {/* Pista de gallos en la división horizontal (móvil) */}
+          <div className="relative z-10 mt-2 w-full lg:hidden">
+            <PixelCoopWalkway variant="seam" />
+          </div>
+        </section>
+
+        {/* Columna derecha: formulario limpio + pista desktop + único footer */}
+        <section
+          aria-label="Acceso de usuario"
+          className="bg-canvas flex flex-col justify-between px-6 pt-8 pb-6 sm:px-10 lg:px-14 lg:pt-24 lg:pb-6 xl:px-20"
+        >
+          <div className="mx-auto w-full max-w-[440px] pb-6">
+            {enrollmentState ? (
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  <IoCheckmarkCircleOutline aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Credenciales verificadas</span>
+                </div>
+
+                <h2 className="text-primary mt-4 text-2xl font-bold tracking-tight sm:text-[28px]">
+                  Activa el acceso con huella
+                </h2>
+                <p className="text-secondary mt-2 text-sm leading-relaxed">
+                  Usa la biometría de este dispositivo para iniciar sesión en Finca Renacer sin
+                  escribir tu contraseña la próxima vez.
+                </p>
+
+                <form
+                  noValidate
+                  className="mt-7 flex flex-col"
+                  onSubmit={handleEnrollmentSubmit(handleEnrollPasskey)}
+                >
+                  <FormField
+                    error={enrollmentErrors.deviceName?.message}
+                    htmlFor="enroll-device-name"
+                    label="Nombre del dispositivo"
+                  >
+                    <Input
+                      disabled={isEnrollingPasskey || isRedirecting}
+                      error={Boolean(enrollmentErrors.deviceName)}
+                      id="enroll-device-name"
+                      maxLength={80}
+                      placeholder="Ej. Laptop Windows, Celular Android"
+                      type="text"
+                      {...registerEnrollment('deviceName')}
+                    />
+                  </FormField>
+
+                  <AnimatePresence initial={false}>
+                    {enrollmentError && (
+                      <motion.div
+                        key="enrollment-error"
+                        animate={{
+                          height: 'auto',
+                          marginTop: 20,
+                          opacity: 1,
+                          y: 0,
+                        }}
+                        className="overflow-hidden"
+                        exit={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
+                        initial={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+                      >
+                        <p
+                          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400"
+                          role="alert"
+                        >
+                          {enrollmentError}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="mt-6 flex flex-col gap-3">
+                    <Button
+                      className="w-full gap-2"
+                      disabled={isRedirecting}
+                      isLoading={isEnrollingPasskey}
+                      type="submit"
+                      variant="primary"
+                    >
+                      <IoFingerPrintOutline aria-hidden="true" className="h-4 w-4" />
+                      <span>
+                        {isRedirecting && isEnrollingPasskey
+                          ? 'Redirigiendo...'
+                          : isEnrollingPasskey
+                            ? 'Esperando dispositivo...'
+                            : 'Activar acceso con huella'}
+                      </span>
+                    </Button>
+
+                    <Button
+                      className="w-full"
+                      disabled={isEnrollingPasskey || isRedirecting}
+                      type="button"
+                      variant="ghost"
+                      onClick={handleSkipEnrollment}
+                    >
+                      Ahora no, continuar
+                    </Button>
+                  </div>
+
+                  <button
+                    className="focus-ring text-secondary hover:text-primary mx-auto mt-1 cursor-pointer rounded px-2 py-1 text-xs font-medium transition-[color] duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={isEnrollingPasskey || isRedirecting}
+                    type="button"
+                    onClick={handleDismissEnrollment}
+                  >
+                    No volver a preguntar en este dispositivo
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <>
+                <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-[28px]">
+                  Iniciar sesión
+                </h2>
+
+                <form
+                  noValidate
+                  className="mt-7 flex flex-col"
+                  onSubmit={(e) => {
+                    manualActionStartedRef.current = true
+                    void handleSubmit(onSubmit)(e)
+                  }}
+                >
+                  <div className="flex flex-col gap-5">
                     <FormField
-                      error={enrollmentErrors.deviceName?.message}
-                      htmlFor="enroll-device-name"
-                      label="Nombre del dispositivo"
+                      error={errors.email?.message}
+                      htmlFor="login-email"
+                      label="Correo electrónico"
                     >
                       <Input
-                        disabled={isEnrollingPasskey}
-                        error={Boolean(enrollmentErrors.deviceName)}
-                        id="enroll-device-name"
-                        maxLength={80}
-                        placeholder="Ej. Laptop Windows, Celular Android"
-                        type="text"
-                        {...registerEnrollment('deviceName')}
+                        required
+                        aria-describedby={errors.email ? 'login-email-error' : undefined}
+                        autoComplete="username webauthn"
+                        disabled={
+                          isLoading || isPasskeyLoading || isRedirecting || retryAfterSeconds > 0
+                        }
+                        error={Boolean(errors.email)}
+                        id="login-email"
+                        placeholder="correo@ejemplo.com"
+                        type="email"
+                        {...register('email')}
                       />
                     </FormField>
 
-                    <AnimatePresence initial={false}>
-                      {enrollmentError && (
-                        <motion.div
-                          key="enrollment-error"
-                          animate={{ height: 'auto', marginTop: 20, opacity: 1, y: 0 }}
-                          className="overflow-hidden"
-                          exit={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
-                          initial={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
-                          transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-                        >
-                          <p
-                            className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400"
-                            role="alert"
-                          >
-                            {enrollmentError}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    <div className="mt-6 flex flex-col gap-3">
-                      <Button
-                        className="w-full gap-2"
-                        isLoading={isEnrollingPasskey}
-                        type="submit"
-                        variant="primary"
-                      >
-                        <IoFingerPrintOutline aria-hidden="true" className="h-4 w-4" />
-                        <span>
-                          {isEnrollingPasskey
-                            ? 'Esperando dispositivo...'
-                            : 'Activar acceso con huella'}
-                        </span>
-                      </Button>
-
-                      <Button
-                        className="w-full"
-                        disabled={isEnrollingPasskey}
-                        type="button"
-                        variant="ghost"
-                        onClick={handleSkipEnrollment}
-                      >
-                        Ahora no, continuar
-                      </Button>
-                    </div>
-
-                    <button
-                      className="focus-ring text-secondary hover:text-primary mx-auto mt-1 cursor-pointer rounded px-2 py-1 text-xs font-medium transition-[color] duration-200 disabled:cursor-not-allowed disabled:opacity-60"
-                      disabled={isEnrollingPasskey}
-                      type="button"
-                      onClick={handleDismissEnrollment}
+                    <FormField
+                      error={errors.password?.message}
+                      htmlFor="login-password"
+                      label="Contraseña"
                     >
-                      No volver a preguntar en este dispositivo
-                    </button>
-                  </form>
-                </div>
-              ) : (
-                <>
-                  <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-[28px]">
-                    Iniciar sesión
-                  </h2>
-
-                  <form
-                    noValidate
-                    className="mt-7 flex flex-col"
-                    onSubmit={(e) => {
-                      manualActionStartedRef.current = true
-                      void handleSubmit(onSubmit)(e)
-                    }}
-                  >
-                    <div className="flex flex-col gap-5">
-                      <FormField
-                        error={errors.email?.message}
-                        htmlFor="login-email"
-                        label="Correo electrónico"
-                      >
+                      <div className="relative">
                         <Input
                           required
-                          aria-describedby={errors.email ? 'login-email-error' : undefined}
-                          autoComplete="username webauthn"
-                          disabled={isLoading || retryAfterSeconds > 0}
-                          error={Boolean(errors.email)}
-                          id="login-email"
-                          placeholder="correo@ejemplo.com"
-                          type="email"
-                          {...register('email')}
+                          aria-describedby={errors.password ? 'login-password-error' : undefined}
+                          autoComplete="current-password"
+                          className="pr-10"
+                          disabled={
+                            isLoading || isPasskeyLoading || isRedirecting || retryAfterSeconds > 0
+                          }
+                          error={Boolean(errors.password)}
+                          id="login-password"
+                          placeholder="••••••••"
+                          type={showPassword ? 'text' : 'password'}
+                          {...register('password')}
                         />
-                      </FormField>
-
-                      <FormField
-                        error={errors.password?.message}
-                        htmlFor="login-password"
-                        label="Contraseña"
-                      >
-                        <div className="relative">
-                          <Input
-                            required
-                            aria-describedby={errors.password ? 'login-password-error' : undefined}
-                            autoComplete="current-password"
-                            className="pr-10"
-                            disabled={isLoading || retryAfterSeconds > 0}
-                            error={Boolean(errors.password)}
-                            id="login-password"
-                            placeholder="••••••••"
-                            type={showPassword ? 'text' : 'password'}
-                            {...register('password')}
-                          />
-                          <button
-                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                            className="focus-field-inset text-secondary hover:text-primary absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 transition-[color] duration-200"
-                            type="button"
-                            onClick={() => setShowPassword((prev) => !prev)}
-                          >
-                            {showPassword ? (
-                              <IoEyeOffOutline className="h-4 w-4" />
-                            ) : (
-                              <IoEyeOutline className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                      </FormField>
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                      {errorMsg && (
-                        <motion.div
-                          key="login-error"
-                          animate={{ height: 'auto', marginTop: 20, opacity: 1, y: 0 }}
-                          className="overflow-hidden"
-                          exit={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
-                          initial={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
-                          transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+                        <button
+                          aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                          className="focus-field-inset text-secondary hover:text-primary absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded p-1 transition-[color] duration-200"
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
                         >
-                          <p
-                            className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400"
-                            role="alert"
-                          >
-                            {errorMsg}
-                            {retryAfterSeconds > 0 && ` Reintenta en ${retryAfterSeconds}s.`}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          {showPassword ? (
+                            <IoEyeOffOutline className="h-4 w-4" />
+                          ) : (
+                            <IoEyeOutline className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </FormField>
+                  </div>
 
-                    <div className="mt-6 flex flex-col gap-5">
-                      <Button
-                        className="w-full gap-2"
-                        disabled={isPasskeyLoading || retryAfterSeconds > 0}
-                        isLoading={isLoading}
-                        type="submit"
-                        variant="primary"
+                  <AnimatePresence initial={false}>
+                    {errorMsg && (
+                      <motion.div
+                        key="login-error"
+                        animate={{
+                          height: 'auto',
+                          marginTop: 20,
+                          opacity: 1,
+                          y: 0,
+                        }}
+                        className="overflow-hidden"
+                        exit={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
+                        initial={{ height: 0, marginTop: 0, opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
                       >
-                        <IoLockClosedOutline className="h-4 w-4" />
-                        <span>
-                          {retryAfterSeconds > 0
-                            ? `Reintenta en ${retryAfterSeconds}s`
+                        <p
+                          className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400"
+                          role="alert"
+                        >
+                          {errorMsg}
+                          {retryAfterSeconds > 0 && ` Reintenta en ${retryAfterSeconds}s.`}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="mt-6 flex flex-col gap-5">
+                    <Button
+                      className="w-full gap-2"
+                      disabled={isPasskeyLoading || isRedirecting || retryAfterSeconds > 0}
+                      isLoading={isLoading}
+                      type="submit"
+                      variant="primary"
+                    >
+                      <IoLockClosedOutline className="h-4 w-4" />
+                      <span>
+                        {retryAfterSeconds > 0
+                          ? `Reintenta en ${retryAfterSeconds}s`
+                          : isRedirecting && isLoading
+                            ? 'Redirigiendo...'
                             : isLoading
                               ? 'Verificando...'
                               : 'Entrar'}
-                        </span>
-                      </Button>
+                      </span>
+                    </Button>
 
-                      {webAuthnSupported && (
-                        <>
-                          <div className="flex items-center gap-3">
-                            <span className="bg-input-outline h-px flex-1" />
-                            <span className="text-secondary text-xs">o</span>
-                            <span className="bg-input-outline h-px flex-1" />
-                          </div>
+                    {webAuthnSupported && (
+                      <>
+                        <div className="flex items-center gap-3">
+                          <span className="bg-input-outline h-px flex-1" />
+                          <span className="text-secondary text-xs">o</span>
+                          <span className="bg-input-outline h-px flex-1" />
+                        </div>
 
-                          <Button
-                            className="w-full gap-2"
-                            disabled={isLoading || retryAfterSeconds > 0}
-                            isLoading={isPasskeyLoading}
-                            type="button"
-                            variant="ghost"
-                            onClick={handlePasskeySignIn}
-                          >
-                            <IoFingerPrintOutline className="h-4 w-4" />
-                            <span>
-                              {isPasskeyLoading
+                        <Button
+                          className="w-full gap-2"
+                          disabled={isLoading || isRedirecting || retryAfterSeconds > 0}
+                          isLoading={isPasskeyLoading}
+                          type="button"
+                          variant="ghost"
+                          onClick={handlePasskeySignIn}
+                        >
+                          <IoFingerPrintOutline className="h-4 w-4" />
+                          <span>
+                            {isRedirecting && isPasskeyLoading
+                              ? 'Redirigiendo...'
+                              : isPasskeyLoading
                                 ? 'Esperando dispositivo...'
                                 : 'Entrar con huella / Passkey'}
-                            </span>
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </form>
-                </>
-              )}
+                          </span>
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </form>
+              </>
+            )}
+          </div>
+
+          <div className="mt-auto w-full">
+            <div className="hidden w-full pt-4 lg:block">
+              <PixelCoopWalkway variant="canvas" />
             </div>
 
-            <div className="mt-auto w-full">
-              <div className="hidden w-full pt-4 lg:block">
-                <PixelCoopWalkway variant="canvas" />
-              </div>
-
-              <Footer
-                className="mt-2 bg-transparent px-0 py-2"
-                subtitle="Acceso privado · Registro público deshabilitado"
-              />
-            </div>
-          </section>
-        </main>
-      </div>
-    </>
+            <Footer
+              className="mt-2 bg-transparent px-0 py-2"
+              subtitle="Acceso privado · Registro público deshabilitado"
+            />
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }

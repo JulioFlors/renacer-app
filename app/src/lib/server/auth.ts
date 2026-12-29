@@ -3,10 +3,38 @@ import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { passkey } from '@better-auth/passkey'
 import { prisma } from '@package/database'
 
-const isVercel = process.env.VERCEL === '1'
+function normalizeOrigin(rawUrl: string | undefined): string | null {
+  const trimmed = rawUrl?.trim()
 
-const defaultBaseUrl = isVercel ? 'https://renacer.pristinoplant.com' : 'http://localhost:3000'
-const configuredBaseUrl = process.env.BETTER_AUTH_URL || defaultBaseUrl
+  if (!trimmed) {
+    return null
+  }
+
+  const candidate =
+    trimmed.startsWith('http://') || trimmed.startsWith('https://') ? trimmed : `https://${trimmed}`
+
+  try {
+    return new URL(candidate).origin
+  } catch {
+    return null
+  }
+}
+
+const isVercel = process.env.VERCEL === '1'
+const isVercelPreview = process.env.VERCEL_ENV === 'preview'
+
+const vercelBranchOrigin = normalizeOrigin(process.env.VERCEL_BRANCH_URL)
+const vercelDeploymentOrigin = normalizeOrigin(process.env.VERCEL_URL)
+const configuredEnvOrigin = normalizeOrigin(process.env.BETTER_AUTH_URL)
+const publicAppOrigin = normalizeOrigin(process.env.NEXT_PUBLIC_APP_URL)
+
+const defaultBaseUrl = isVercelPreview
+  ? (vercelBranchOrigin ?? vercelDeploymentOrigin ?? 'https://renacer.pristinoplant.com')
+  : isVercel
+    ? 'https://renacer.pristinoplant.com'
+    : 'http://localhost:3000'
+
+const configuredBaseUrl = configuredEnvOrigin ?? defaultBaseUrl
 const parsedBaseUrl = new URL(configuredBaseUrl)
 
 const trustedOriginsSet = new Set<string>([
@@ -16,6 +44,32 @@ const trustedOriginsSet = new Set<string>([
   'https://renacer.pristinoplant.com',
   configuredBaseUrl,
 ])
+
+if (vercelBranchOrigin) {
+  trustedOriginsSet.add(vercelBranchOrigin)
+}
+
+if (vercelDeploymentOrigin) {
+  trustedOriginsSet.add(vercelDeploymentOrigin)
+}
+
+if (publicAppOrigin) {
+  trustedOriginsSet.add(publicAppOrigin)
+}
+
+const passkeyOriginsSet = new Set<string>([parsedBaseUrl.origin])
+
+if (isVercelPreview) {
+  if (vercelBranchOrigin) {
+    passkeyOriginsSet.add(vercelBranchOrigin)
+  }
+
+  if (vercelDeploymentOrigin) {
+    passkeyOriginsSet.add(vercelDeploymentOrigin)
+  }
+}
+
+const passkeyOrigins = Array.from(passkeyOriginsSet)
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -45,7 +99,7 @@ export const auth = betterAuth({
     passkey({
       rpName: 'Finca Renacer',
       rpID: parsedBaseUrl.hostname,
-      origin: parsedBaseUrl.origin,
+      origin: passkeyOrigins.length === 1 ? passkeyOrigins[0] : passkeyOrigins,
     }),
   ],
   baseURL: configuredBaseUrl,

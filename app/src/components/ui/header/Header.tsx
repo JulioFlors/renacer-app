@@ -77,7 +77,11 @@ export function Header() {
         {/* Izquierda: Logo | Finca */}
         <div className="left-menu-container">
           <div className="left-menu-wrapper">
-            <Link className="focus-link" href="/" onClick={() => startClearHover(0)}>
+            <Link
+              className="focus-link inline-flex items-center"
+              href="/"
+              onClick={() => startClearHover(0)}
+            >
               <RenacerLogo />
             </Link>
 
