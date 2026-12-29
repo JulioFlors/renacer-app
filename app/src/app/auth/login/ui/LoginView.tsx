@@ -621,9 +621,6 @@ export function LoginView() {
                   <h2 className="text-primary text-2xl font-bold tracking-tight sm:text-[28px]">
                     Iniciar sesión
                   </h2>
-                  <p className="text-secondary mt-2 text-sm leading-relaxed">
-                    Ingresa tus credenciales autorizadas para entrar a tu cuaderno de cría.
-                  </p>
 
                   <form noValidate className="mt-7 flex flex-col" onSubmit={handleSubmit(onSubmit)}>
                     <div className="flex flex-col gap-5">
