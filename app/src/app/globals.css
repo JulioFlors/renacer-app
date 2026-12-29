@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+/* ⚠️ Ignora el tema del sistema operativo; solo activa cuando exista la clase .dark en HTML. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* ---- Light Mode (PristinoPlant Design Tokens) ---- */
+    --color-black-and-white: oklch(0.2173 0.0127 264.27);
+
+    /* Azul Principal de Acción: #3e6ae1 */
+    --color-action: oklch(0.5605 0.1879 265.4);
+    --color-action-hover: oklch(0.4816 0.149 265.22);
+    --color-action-hover-dark: oklch(0.6459 0.1522 266.94);
+
+    /* Tipografía */
+    --color-primary: oklch(0.2173 0.0127 264.27);
+    --color-secondary: oklch(0.3552 0.0096 260.72);
+    --color-label: oklch(0.4815 0.0069 264.5);
+    --color-disabled: oklch(0.5624 0 0);
+    --color-accessibility: oklch(0.6467 0 0);
+    --color-disabled-underline: oklch(0.7153 0.0031 264.54);
+
+    /* Superficies */
+    --color-canvas: oklch(1 0 0);
+    --color-surface: oklch(0.98 0 0);
+    --color-hover: oklch(0.9612 0 0);
+    --color-hover-overlay: oklch(0 0 0 / 0.05);
+
+    /* Inputs */
+    --color-input: color-mix(in oklch, var(--color-surface), black 1.5%);
+    --color-input-outline: color-mix(in oklch, var(--color-surface), black 12.5%);
+    --color-input-hover: oklch(0.931 0 0);
+
+    /* Panel lateral oscuro minimalista (Inspirado en Sparrow) */
+    --color-hero-panel: #1b283b;
+    --color-hero-panel-subtle: #253449;
+
+    /* Sombras */
+    --shadow-tesla: 0 8px 16px 0 rgba(0, 0, 0, 0.16);
+    --shadow-top-highlight: 0 -2px 13px oklch(0.92 0 0 / 1);
+  }
+
+  .dark {
+    /* ---- Dark Mode (PristinoPlant Palette) ---- */
+    --color-black-and-white: white;
+    --color-primary: oklch(0.94 0.01 260);
+    --color-secondary: oklch(0.82 0.01 260);
+    --color-label: oklch(0.62 0.007 264.5);
+
+    --color-canvas: oklch(0.2262 0.0041 264.49);
+    --color-surface: oklch(0.2838 0.0047 264.49);
+    --color-hover: oklch(0.3287 0.0038 264.49);
+    --color-input: oklch(0.2838 0.0047 264.49);
+    --color-input-outline: oklch(0.3523 0 264.49);
+    --color-input-hover: oklch(0.33 0.004 264.49);
+    --color-hover-overlay: oklch(1 0 0 / 0.08);
+
+    --color-action: oklch(0.6 0.18 265.4);
+    --color-action-hover: var(--color-action-hover-dark);
+
+    --color-hero-panel: #121822;
+    --color-hero-panel-subtle: #1c2432;
+
+    --shadow-tesla: 0 8px 16px 0 rgba(0, 0, 0, 0.5);
+    --shadow-top-highlight: 0 -1px 0 rgba(255, 255, 255, 0.1);
+  }
+}
+
+@theme {
+  --breakpoint-tds-xs: 23.1875rem;
+  --breakpoint-tds-sm: 40.0625rem;
+  --breakpoint-tds-lg: 60.0625rem;
+  --breakpoint-tds-xl: 75rem;
+  --breakpoint-tds-2xl: 112.5rem;
+
+  --color-light: oklch(0.9491 0 0);
+  --color-dark: oklch(0.3211 0 0);
+
+  --color-black-and-white: var(--color-black-and-white);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-action-hover-dark: var(--color-action-hover-dark);
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-label: var(--color-label);
+  --color-disabled: var(--color-disabled);
+  --color-accessibility: var(--color-accessibility);
+  --color-disabled-underline: var(--color-disabled-underline);
+  --color-input-outline: var(--color-input-outline);
+  --color-input-hover: var(--color-input-hover);
+  --color-hover: var(--color-hover);
+  --color-input: var(--color-input);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-hover-overlay: var(--color-hover-overlay);
+  --color-hero-panel: var(--color-hero-panel);
+  --color-hero-panel-subtle: var(--color-hero-panel-subtle);
+
+  --shadow-tesla: var(--shadow-tesla);
+  --shadow-top-highlight: var(--shadow-top-highlight);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-secondary overflow-y-auto text-sm font-normal antialiased;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-secondary/60 font-normal;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .aceleracion-hardware {
+    will-change: transform;
+  }
+
+  /* ---- Estándar Único de Foco / Accesibilidad (Sin Transición) ---- */
+  .focus-ring,
+  .focus-ring-tight,
+  .focus-ring-inset,
+  .focus-field-inset,
+  .focus-link,
+  .focus-link-hover,
+  .focus-link-visible {
+    outline-style: none;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-link,
+  .focus-link-hover,
+  .focus-link-visible {
+    background-color: transparent;
+  }
+
+  .focus-ring:focus-visible,
+  .focus-link:focus-visible,
+  .focus-link-visible:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-link:focus-visible,
+  .focus-link-visible:focus-visible,
+  .focus-link-hover:focus-visible {
+    border-radius: 0.25rem;
+  }
+
+  .focus-ring-tight:focus-visible,
+  .focus-link-hover:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 0;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-ring-inset:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: -2px;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-field-inset:focus-visible {
+    outline-style: solid;
+    outline-width: 1px;
+    outline-offset: -1px;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-sidebar-content {
+    @apply hover:bg-hover-overlay text-primary mb-2 flex w-full items-center justify-between rounded font-semibold dark:text-primary text-black;
+    @apply transition-[color,background-color] duration-200;
+    outline-style: none;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-sidebar-content:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: -2px;
+    outline-color: var(--color-accessibility);
+  }
+
+  .focus-input {
+    @apply bg-input outline-solid outline-input-outline w-full rounded px-3 py-2 leading-6 font-medium outline-1 -outline-offset-1 transition-[color,background-color,border-color] duration-200;
+  }
+
+  .focus-input:focus {
+    @apply outline-accessibility;
+  }
+
+  .btn-primary {
+    @apply bg-action border-action rounded border-3 px-6 py-1 text-center leading-[26.5px] font-semibold text-white;
+    @apply transition-[color,background-color,border-color] duration-200;
+    outline-style: none;
+    outline-color: var(--color-accessibility);
+  }
+
+  .btn-primary:not(:disabled):hover {
+    @apply bg-action-hover border-action-hover;
+  }
+
+  .btn-secondary {
+    @apply border-primary rounded border-3 px-6 py-1 text-center leading-[26.5px] font-semibold;
+    @apply transition-[color,background-color,border-color] duration-200;
+    @apply bg-white text-primary dark:bg-canvas dark:text-primary;
+    outline-style: none;
+    outline-color: var(--color-accessibility);
+  }
+
+  .btn-secondary:hover {
+    @apply bg-primary text-white dark:bg-primary dark:text-canvas;
+  }
+
+  .btn-border-none {
+    @apply bg-input border-input text-secondary flex min-h-10 w-full items-center justify-center gap-2 rounded border-3 px-3 py-1 text-center leading-[26.5px] font-semibold;
+    @apply transition-[color,background-color,border-color] duration-200;
+    outline-style: none;
+    outline-color: var(--color-accessibility);
+  }
+
+  .btn-border-none:hover {
+    @apply bg-input-hover border-input-hover dark:bg-hover dark:border-hover;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-border-none:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--color-accessibility);
+  }
+}
+
+@layer components {
+  .toolbar-icon {
+    @apply relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded p-0;
+    @apply text-primary hover:bg-hover-overlay hover:text-primary font-semibold transition-[color,background-color,border-color] duration-200;
+  }
+
+  .menu-button,
+  .section-label,
+  .nav-link {
+    @apply tds-xs:h-8 tds-sm:px-4 relative inline-flex cursor-pointer items-center justify-center rounded px-0 py-1;
+    @apply text-secondary hover:text-primary font-semibold transition-[color,background-color,border-color] duration-200;
+  }
+
+  .menu-button:hover,
+  .section-label:hover {
+    @apply bg-hover-overlay;
+  }
+
+  .section-label {
+    @apply text-primary;
+  }
+
+  /* ---- Header Sidebar ---- */
+  .header-sidebar {
+    @apply text-secondary hover:bg-hover-overlay hover:text-primary flex cursor-pointer items-center rounded font-medium transition-[color,background-color,border-color] duration-200;
+    @apply tds-xs:h-7 h-4;
+  }
+
+  .title-sidebar {
+    @apply text-primary tds-xs:text-lg tds-xs:leading-8 tds-xs:tracking-tight text-xs leading-4 font-medium tracking-tighter;
+  }
+
+  .icon-close {
+    @apply h-4 w-4;
+    @apply tds-xs:h-7 tds-xs:w-7;
+    @apply block fill-current;
+  }
+
+  /* ---- Left Menu Container | Logo | Finca | ---- */
+  .left-menu-container {
+    container-type: inline-size;
+    container-name: left-menu;
+    min-width: 125px;
+    @apply flex flex-1;
+  }
+
+  .left-menu-wrapper {
+    @apply tds-xs:min-h-14 text-primary flex min-h-9 flex-1 items-center justify-start pl-5;
+  }
+
+  .pipe {
+    @apply tds-sm:ml-6 tds-sm:mr-3.5 mx-4 text-[0.65625rem] leading-5 font-bold;
+  }
+
+  @container left-menu (width <= 170px) {
+    .left-menu-wrapper {
+      @apply z-10 pl-2;
+    }
+
+    .pipe {
+      @apply mx-2 text-[8px];
+    }
+
+    .section-label {
+      @apply text-[10px];
+    }
+  }
+
+  /* ---- Right Menu Container | Tools | Menú | ---- */
+  .right-menu-container {
+    container-type: inline-size;
+    container-name: right-menu;
+    min-width: 125px;
+    @apply flex flex-1;
+  }
+
+  .right-menu-wrapper {
+    @apply flex h-full w-full flex-1 flex-nowrap items-center justify-end pr-4;
+  }
+
+  .tds-icon {
+    @apply h-4 w-4;
+    @apply tds-xs:h-6 tds-xs:w-6;
+    @apply block fill-current;
+  }
+
+  @container right-menu (width <= 170px) {
+    .tds-icon {
+      @apply h-4 w-4;
+    }
+
+    .right-menu-wrapper {
+      @apply pr-2;
+    }
+
+    .menu-button {
+      @apply text-[10px];
+    }
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation-duration: 0.45s;
+  animation-fill-mode: both;
+  animation-name: fadeIn;
+}

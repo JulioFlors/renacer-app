@@ -1,0 +1,48 @@
+{
+  "name": "app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix ."
+  },
+  "dependencies": {
+    "@hookform/resolvers": "5.4.3",
+    "@package/database": "workspace:*",
+    "@prisma/client": "7.0.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "better-auth": "1.6.25",
+    "clsx": "2.1.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "1.27.0",
+    "motion": "12.43.0",
+    "next": "16.2.12",
+    "next-themes": "0.4.6",
+    "pg": "8.22.0",
+    "postcss": "8.5.25",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "7.83.0",
+    "react-icons": "5.7.0",
+    "swr": "2.4.2",
+    "tailwind-merge": "3.6.0",
+    "tailwindcss": "4.3.3",
+    "zod": "4.4.3",
+    "zustand": "5.0.14"
+  },
+  "devDependencies": {
+    "@package/eslint-config": "workspace:*",
+    "@types/node": "26.1.2",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "babel-plugin-react-compiler": "1.0.0",
+    "dotenv": "17.4.2",
+    "eslint": "9.39.5",
+    "prettier": "3.9.6",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "5.8.2"
+  }
+}

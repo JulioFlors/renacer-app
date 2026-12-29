@@ -1,0 +1,28 @@
+import type { Metadata } from 'next'
+
+import './globals.css'
+import { Providers, ToastContainer } from '@/components'
+import { textFont } from '@/config'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  title: {
+    template: 'Renacer | %s',
+    default: 'Renacer',
+  },
+  description:
+    'Sistema privado de gestión genética y gallera para Finca Renacer. Registro de ejemplares, genealogía y archivo histórico.',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html suppressHydrationWarning lang="es">
+      <body className={`${textFont.className} antialiased`}>
+        <Providers>
+          {children}
+          <ToastContainer />
+        </Providers>
+      </body>
+    </html>
+  )
+}

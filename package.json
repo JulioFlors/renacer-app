@@ -1,0 +1,45 @@
+{
+	"name": "renacer",
+	"version": "0.1.0",
+	"description": "Sistema de Gestión Genética y Gallera — Finca Renacer",
+	"private": true,
+	"author": "Julio Flores",
+	"e-mail": "noesjulio@gmail.com",
+	"license": "MIT",
+	"packageManager": "pnpm@11.21.0+sha512.521705bce689924eac72f5a3587122f362689ef6571e55ba80076fd637c11132ecffada26fad4ea79c485bfddbfd3d5a2a5b05805a77e893de71ec8a6cca3bb1",
+	"scripts": {
+		"// ---- APLICACIÓN WEB ----": "",
+		"dev": "pnpm --filter app dev",
+		"build": "pnpm --filter app build",
+		"start": "pnpm --filter app start",
+		"lint": "turbo lint && eslint .",
+		"lint:fix": "turbo lint -- --fix && eslint . --fix",
+		"// ---- BASE DE DATOS ----": "",
+		"db:up": "docker compose up -d",
+		"db:down": "docker compose down",
+		"db:build": "pnpm --filter @package/database build",
+		"db:deploy": "pnpm --filter @package/database db:deploy",
+		"db:migrate": "pnpm --filter @package/database db:migrate",
+		"db:push": "pnpm --filter @package/database db:push",
+		"db:generate": "pnpm --filter @package/database db:generate",
+		"db:reset": "pnpm --filter @package/database db:reset",
+		"db:seed": "pnpm --filter @package/database db:seed",
+		"db:seed:demo": "pnpm --filter @package/database exec tsx prisma/seed.ts --demo",
+		"// ---- HERRAMIENTAS DE MONOREPO ----": "",
+		"turbo:dev": "turbo dev",
+		"turbo:build": "turbo build"
+	},
+	"devDependencies": {
+		"@package/eslint-config": "workspace:*",
+		"@types/node": "26.1.2",
+		"dotenv-cli": "11.0.0",
+		"esbuild": "0.28.1",
+		"eslint": "9.39.2",
+		"tsx": "4.23.5",
+		"turbo": "2.10.8",
+		"typescript": "5.9.3"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}
