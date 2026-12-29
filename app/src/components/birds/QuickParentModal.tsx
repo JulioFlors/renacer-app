@@ -54,7 +54,7 @@ function getDefaultQuickDraft(): QuickParentDraft {
     markNumber: '',
     name: '',
     bloodline: '',
-    plumage: 'COLORADO',
+    plumage: 'ZAMBO_COLORADO',
     recordDate: toDateInputValue(),
     status: 'ACTIVE',
     reason: 'DIED_NATURAL',

@@ -2,7 +2,15 @@ import { z } from 'zod'
 
 const BIRD_SEX_VALUES = ['MALE', 'FEMALE'] as const
 const BIRD_STATUS_VALUES = ['ACTIVE', 'DECOMMISSIONED'] as const
-const PLUMAGE_VALUES = ['COLORADO', 'GIRO', 'NEGRO_CENIZO', 'PINTO_GALLINO', 'JABAO'] as const
+const PLUMAGE_VALUES = [
+  'ZAMBO_COLORADO',
+  'ZAMBO_NEGRO',
+  'JIRO',
+  'JABAO_CENIZO',
+  'JABAO_DORADO',
+  'MARANON',
+  'PINTO',
+] as const
 const DECOMMISSION_REASON_VALUES = [
   'DIED_IN_FIGHT',
   'DIED_ILLNESS',

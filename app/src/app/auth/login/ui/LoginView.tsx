@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AnimatePresence, motion } from 'motion/react'
@@ -28,8 +28,11 @@ import {
   PortalHeader,
 } from '@/components'
 import {
+  clearStaleDevicePasskeys,
   dismissDevicePasskeyPrompt,
   getDefaultDeviceName,
+  hasAnyDevicePasskey,
+  markDevicePasskeyVerified,
   passkey,
   recordDevicePasskey,
   signIn,
@@ -111,8 +114,10 @@ export function LoginView() {
   const [enrollmentError, setEnrollmentError] = useState<string | null>(null)
   const [featuresOpen, setFeaturesOpen] = useState<boolean | null>(null)
 
+  const autoPasskeyAttemptedRef = useRef(false)
+  const manualActionStartedRef = useRef(false)
+
   const {
-    control,
     handleSubmit,
     register,
     setFocus,
@@ -120,7 +125,8 @@ export function LoginView() {
     formState: { errors },
   } = useForm<LoginFormInputs>({
     resolver: zodResolver(loginSchema),
-    mode: 'all',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
     defaultValues: {
       email: '',
       password: '',
@@ -134,14 +140,12 @@ export function LoginView() {
     formState: { errors: enrollmentErrors },
   } = useForm<EnrollmentFormInputs>({
     resolver: zodResolver(enrollmentSchema),
-    mode: 'onChange',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
     defaultValues: {
       deviceName: '',
     },
   })
-
-  const emailValue = useWatch({ control, name: 'email' })
-  const passwordValue = useWatch({ control, name: 'password' })
 
   const webAuthnSupported =
     isClient && window.isSecureContext && typeof window.PublicKeyCredential !== 'undefined'
@@ -168,6 +172,60 @@ export function LoginView() {
 
     return () => window.clearInterval(timer)
   }, [retryAfterSeconds])
+
+  useEffect(() => {
+    if (!webAuthnSupported || enrollmentState || autoPasskeyAttemptedRef.current) return
+    if (!hasAnyDevicePasskey()) return
+
+    let cancelled = false
+
+    const timer = window.setTimeout(async () => {
+      const hasPlatformAuth =
+        await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(
+          () => false,
+        )
+
+      if (cancelled || manualActionStartedRef.current || !hasPlatformAuth) return
+
+      autoPasskeyAttemptedRef.current = true
+
+      try {
+        const result = await signIn.passkey()
+
+        if (cancelled || manualActionStartedRef.current) return
+
+        if (result.error) {
+          const errorCode = 'code' in result.error ? result.error.code.toUpperCase() : ''
+
+          if (errorCode === 'PASSKEY_NOT_FOUND') {
+            clearStaleDevicePasskeys()
+          }
+
+          return
+        }
+
+        if (result.data) {
+          if (result.data.user?.id) {
+            markDevicePasskeyVerified(result.data.user.id)
+          }
+
+          const safeTarget = callbackUrl.startsWith('/') ? callbackUrl : '/'
+
+          setIsRedirecting(true)
+          router.push(safeTarget)
+          router.refresh()
+        }
+      } catch {
+        // Silencioso: si el navegador bloquea la apertura automática o el usuario cancela,
+        // el formulario de acceso permanece intacto.
+      }
+    }, 150)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [callbackUrl, enrollmentState, router, webAuthnSupported])
 
   const navigateTo = (target: string) => {
     setIsRedirecting(true)
@@ -322,6 +380,7 @@ export function LoginView() {
   const handlePasskeySignIn = async () => {
     if (isLoading || isPasskeyLoading || retryAfterSeconds > 0) return
 
+    manualActionStartedRef.current = true
     setErrorMsg(null)
     setIsPasskeyLoading(true)
 
@@ -352,6 +411,10 @@ export function LoginView() {
         } else if (errorCode.includes('CANCEL') || errorCode === 'ERROR_CEREMONY_ABORTED') {
           setErrorMsg('Acceso biométrico cancelado en el dispositivo.')
         } else {
+          if (errorCode === 'PASSKEY_NOT_FOUND') {
+            clearStaleDevicePasskeys()
+          }
+
           setErrorMsg(
             'No se pudo iniciar sesión con llave biométrica. Verifica que esté registrada o usa tu contraseña.',
           )
@@ -360,6 +423,10 @@ export function LoginView() {
         setIsPasskeyLoading(false)
 
         return
+      }
+
+      if (result.data?.user?.id) {
+        markDevicePasskeyVerified(result.data.user.id)
       }
 
       const safeTarget = callbackUrl.startsWith('/') ? callbackUrl : '/'
@@ -486,14 +553,14 @@ export function LoginView() {
               </div>
             </div>
 
-            {/* Escena serena de los 5 arquetipos de plumaje (solo desktop) */}
+            {/* Escena serena de los 7 arquetipos de plumaje (solo desktop) */}
             <div className="relative z-10 mx-auto mt-10 hidden w-full max-w-[560px] px-6 sm:px-10 lg:block lg:px-14 xl:px-16">
               <div className="bg-hero-panel-subtle/60 mx-auto w-full max-w-[440px] rounded-2xl border border-white/10 p-4">
-                <div className="grid grid-cols-5 gap-2">
+                <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-3">
                   {PLUMAGE_OPTIONS.map((item, index) => (
                     <div
                       key={item.value}
-                      className="flex flex-col items-center gap-1.5 text-center"
+                      className="flex w-[92px] flex-col items-center gap-1.5 text-center"
                     >
                       <BirdPixelAvatar
                         plumage={item.value}
@@ -507,7 +574,7 @@ export function LoginView() {
                   ))}
                 </div>
                 <p className="mt-3 border-t border-white/10 pt-2.5 text-center text-xs leading-relaxed text-slate-300">
-                  5 arquetipos de plumaje
+                  {PLUMAGE_OPTIONS.length} arquetipos de plumaje
                 </p>
               </div>
             </div>
@@ -622,7 +689,14 @@ export function LoginView() {
                     Iniciar sesión
                   </h2>
 
-                  <form noValidate className="mt-7 flex flex-col" onSubmit={handleSubmit(onSubmit)}>
+                  <form
+                    noValidate
+                    className="mt-7 flex flex-col"
+                    onSubmit={(e) => {
+                      manualActionStartedRef.current = true
+                      void handleSubmit(onSubmit)(e)
+                    }}
+                  >
                     <div className="flex flex-col gap-5">
                       <FormField
                         error={errors.email?.message}
@@ -700,9 +774,7 @@ export function LoginView() {
                     <div className="mt-6 flex flex-col gap-5">
                       <Button
                         className="w-full gap-2"
-                        disabled={
-                          isPasskeyLoading || retryAfterSeconds > 0 || !emailValue || !passwordValue
-                        }
+                        disabled={isPasskeyLoading || retryAfterSeconds > 0}
                         isLoading={isLoading}
                         type="submit"
                         variant="primary"

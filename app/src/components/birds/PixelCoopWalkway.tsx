@@ -38,9 +38,20 @@ interface BirdActorState {
 }
 
 const DEFAULT_COOP_BIRDS: PixelCoopBird[] = [
-  { id: 'default-colorado', sex: 'MALE', plumage: 'COLORADO', label: 'Gallo Colorado' },
-  { id: 'default-giro', sex: 'FEMALE', plumage: 'GIRO', label: 'Gallina Giro' },
-  { id: 'default-jabao', sex: 'FEMALE', plumage: 'JABAO', label: 'Gallina Jabao' },
+  {
+    id: 'default-zambo-colorado',
+    sex: 'MALE',
+    plumage: 'ZAMBO_COLORADO',
+    label: 'Gallo Zambo Colorado',
+  },
+  { id: 'default-jiro', sex: 'FEMALE', plumage: 'JIRO', label: 'Gallina Jiro' },
+  { id: 'default-maranon', sex: 'MALE', plumage: 'MARANON', label: 'Gallo Marañón' },
+  {
+    id: 'default-jabao-cenizo',
+    sex: 'FEMALE',
+    plumage: 'JABAO_CENIZO',
+    label: 'Gallina Jabao Cenizo',
+  },
 ]
 
 const SPRITE_SIZE = 44

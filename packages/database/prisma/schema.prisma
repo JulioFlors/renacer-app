@@ -120,11 +120,13 @@ enum DecommissionReason {
 }
 
 enum PlumageType {
-  COLORADO
-  GIRO
-  NEGRO_CENIZO
-  PINTO_GALLINO
-  JABAO
+  ZAMBO_COLORADO
+  ZAMBO_NEGRO
+  JIRO
+  JABAO_CENIZO
+  JABAO_DORADO
+  MARANON
+  PINTO
 }
 
 model Bird {
@@ -134,7 +136,7 @@ model Bird {
   markNumber         String?             @unique
   sex                BirdSex
   name               String?
-  plumage            PlumageType         @default(COLORADO)
+  plumage            PlumageType         @default(ZAMBO_COLORADO)
   plumageDetail      String?
   bloodline          String?
   weightGrams        Float?

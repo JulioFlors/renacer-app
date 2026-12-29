@@ -24,7 +24,7 @@ interface BirdPixelAvatarProps {
 }
 
 /**
- * Contenedor visual de avatar pixel art (2 siluetas × 5 arquetipos de plumaje).
+ * Contenedor visual de avatar pixel art (2 siluetas × 7 arquetipos de plumaje).
  */
 export function BirdPixelAvatar({
   sex,

@@ -8,7 +8,7 @@ Aplicación privada y minimalista para **Finca Renacer** (uso personal de **Arma
 - **Landing minimalista (`/`)** de acceso rápido a las acciones principales.
 - **Ejemplares (`/ejemplares`)**: registro, edición, búsqueda instantánea y filtros por estatus, sexo y plumaje.
 - **Genealogía relacional estricta (`/genealogia` y `/ejemplares/[id]`)**: padres, abuelos, hermanos completos, medios hermanos e hijos, con creación rápida de padre/madre y protección contra ciclos.
-- **Avatares Pixel Art** por género (`Macho` / `Hembra`) y 5 arquetipos de plumaje (`Colorado`, `Giro`, `Negro/Cenizo`, `Pinto/Gallino`, `Jabao`).
+- **Avatares Pixel Art** por género (`Macho` / `Hembra`) y 7 arquetipos de plumaje (`Zambo Colorado`, `Zambo Negro`, `Jiro`, `Jabao Cenizo`, `Jabao Dorado`, `Marañón`, `Pinto`). Ver guía visual y técnica en [docs/arquetipos-plumaje.md](docs/arquetipos-plumaje.md).
 - **Desincorporación sin borrado (`/desincorporados`)**: registro de motivo estructurado, fecha de baja y observación obligatoria, preservando siempre la genealogía.
 
 ## Hoja de Ruta (Fases Futuras)

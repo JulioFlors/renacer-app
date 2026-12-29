@@ -53,7 +53,7 @@ function getDefaultValues(bird?: BirdSummary | null): BirdFormInput {
     markNumber: bird?.markNumber ?? '',
     sex: bird?.sex ?? 'MALE',
     name: bird?.name ?? '',
-    plumage: bird?.plumage ?? 'COLORADO',
+    plumage: bird?.plumage ?? 'ZAMBO_COLORADO',
     plumageDetail: bird?.plumageDetail ?? '',
     bloodline: bird?.bloodline ?? '',
     weightGrams:
@@ -288,7 +288,8 @@ function BirdFormBody({
             {SEX_LABELS[watchedSex]} · {PLUMAGE_SHORT_LABELS[watchedPlumage]}
           </p>
           <p className="text-secondary mt-0.5 text-xs leading-relaxed">
-            El avatar pixel art se actualiza automáticamente según el género y el plumaje.
+            {PLUMAGE_OPTIONS.find((option) => option.value === watchedPlumage)?.description ??
+              'El avatar pixel art se actualiza automáticamente según el género y el plumaje.'}
           </p>
         </div>
       </div>
@@ -380,7 +381,7 @@ function BirdFormBody({
             control={control}
             name="plumage"
             render={({ field }) => (
-              <div className="tds-sm:grid-cols-5 grid grid-cols-2 gap-2" id="bird-plumage">
+              <div className="tds-sm:grid-cols-4 grid grid-cols-2 gap-2" id="bird-plumage">
                 {PLUMAGE_OPTIONS.map((option) => {
                   const active = field.value === option.value
 

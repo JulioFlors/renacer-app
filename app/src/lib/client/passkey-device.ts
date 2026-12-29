@@ -3,6 +3,7 @@ const STORAGE_KEY = 'renacer:passkey-device:v1'
 interface DevicePasskeyEntry {
   registeredIds: string[]
   dismissed: boolean
+  verifiedOnDevice?: boolean
 }
 
 type DevicePasskeyStore = Record<string, DevicePasskeyEntry>
@@ -17,7 +18,8 @@ function isDevicePasskeyEntry(value: unknown): value is DevicePasskeyEntry {
   return (
     Array.isArray(record.registeredIds) &&
     record.registeredIds.every((id) => typeof id === 'string') &&
-    typeof record.dismissed === 'boolean'
+    typeof record.dismissed === 'boolean' &&
+    (record.verifiedOnDevice === undefined || typeof record.verifiedOnDevice === 'boolean')
   )
 }
 
@@ -63,6 +65,7 @@ function getOrCreateEntry(store: DevicePasskeyStore, userId: string): DevicePass
   return {
     registeredIds: [],
     dismissed: false,
+    verifiedOnDevice: false,
   }
 }
 
@@ -76,6 +79,7 @@ export function recordDevicePasskey(userId: string, passkeyId: string): void {
   store[userId] = {
     registeredIds: nextIds,
     dismissed: false,
+    verifiedOnDevice: true,
   }
 
   writeStore(store)
@@ -87,9 +91,12 @@ export function removeDevicePasskey(userId: string, passkeyId: string): void {
 
   if (!existing) return
 
+  const nextIds = existing.registeredIds.filter((id) => id !== passkeyId)
+
   store[userId] = {
     ...existing,
-    registeredIds: existing.registeredIds.filter((id) => id !== passkeyId),
+    registeredIds: nextIds,
+    verifiedOnDevice: nextIds.length > 0 ? existing.verifiedOnDevice : false,
   }
 
   writeStore(store)
@@ -107,6 +114,47 @@ export function dismissDevicePasskeyPrompt(userId: string): void {
   writeStore(store)
 }
 
+export function markDevicePasskeyVerified(userId: string): void {
+  const store = readStore()
+  const entry = getOrCreateEntry(store, userId)
+
+  store[userId] = {
+    ...entry,
+    dismissed: false,
+    verifiedOnDevice: true,
+  }
+
+  writeStore(store)
+}
+
+export function hasAnyDevicePasskey(): boolean {
+  const store = readStore()
+
+  return Object.values(store).some(
+    (entry) => entry.registeredIds.length > 0 || entry.verifiedOnDevice === true,
+  )
+}
+
+export function clearStaleDevicePasskeys(): void {
+  const store = readStore()
+  let changed = false
+
+  for (const [userId, entry] of Object.entries(store)) {
+    if (entry.registeredIds.length > 0 || entry.verifiedOnDevice === true) {
+      store[userId] = {
+        ...entry,
+        registeredIds: [],
+        verifiedOnDevice: false,
+      }
+      changed = true
+    }
+  }
+
+  if (changed) {
+    writeStore(store)
+  }
+}
+
 export function syncAndShouldPromptPasskey(
   userId: string,
   activeServerPasskeyIds: string[],
@@ -115,16 +163,21 @@ export function syncAndShouldPromptPasskey(
   const entry = getOrCreateEntry(store, userId)
   const activeSet = new Set(activeServerPasskeyIds)
   const syncedIds = entry.registeredIds.filter((id) => activeSet.has(id))
+  const nextVerified = activeServerPasskeyIds.length === 0 ? false : entry.verifiedOnDevice
 
-  if (syncedIds.length !== entry.registeredIds.length) {
+  if (syncedIds.length !== entry.registeredIds.length || nextVerified !== entry.verifiedOnDevice) {
     store[userId] = {
       ...entry,
       registeredIds: syncedIds,
+      verifiedOnDevice: nextVerified,
     }
     writeStore(store)
   }
 
-  if (syncedIds.length > 0 || entry.dismissed) {
+  const isCoveredOnDevice =
+    syncedIds.length > 0 || (nextVerified === true && activeServerPasskeyIds.length > 0)
+
+  if (isCoveredOnDevice || entry.dismissed) {
     return false
   }
 
