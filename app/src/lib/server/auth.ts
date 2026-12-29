@@ -1,11 +1,13 @@
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
+import { passkey } from '@better-auth/passkey'
 import { prisma } from '@package/database'
 
 const isVercel = process.env.VERCEL === '1'
 
 const defaultBaseUrl = isVercel ? 'https://renacer.pristinoplant.com' : 'http://localhost:3000'
 const configuredBaseUrl = process.env.BETTER_AUTH_URL || defaultBaseUrl
+const parsedBaseUrl = new URL(configuredBaseUrl)
 
 const trustedOriginsSet = new Set<string>([
   'http://localhost:3000',
@@ -39,6 +41,13 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [
+    passkey({
+      rpName: 'Finca Renacer',
+      rpID: parsedBaseUrl.hostname,
+      origin: parsedBaseUrl.origin,
+    }),
+  ],
   baseURL: configuredBaseUrl,
   trustedOrigins: Array.from(trustedOriginsSet),
 })

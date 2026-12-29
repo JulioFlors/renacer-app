@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { IoHomeOutline, IoLogOutOutline } from 'react-icons/io5'
+import { IoHomeOutline, IoLogOutOutline, IoPersonCircleOutline } from 'react-icons/io5'
 
 import { SidebarTrigger } from '../sidebar/SidebarTrigger'
 import { ThemeToggle } from '../theme-toggle/ThemeToggle'
@@ -23,6 +23,16 @@ export function Toolbar({ onSignOut, onInteract }: ToolbarProps) {
           onClick={() => onInteract?.()}
         >
           <IoHomeOutline size={20} />
+        </Link>
+
+        <Link
+          aria-label="Cuenta y seguridad"
+          className="focus-link-hover toolbar-icon"
+          href="/cuenta"
+          title="Cuenta y seguridad"
+          onClick={() => onInteract?.()}
+        >
+          <IoPersonCircleOutline size={20} />
         </Link>
 
         <ThemeToggle onInteract={onInteract} />

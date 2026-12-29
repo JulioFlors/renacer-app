@@ -10,6 +10,7 @@
     "lint:fix": "eslint --fix ."
   },
   "dependencies": {
+    "@better-auth/passkey": "1.6.25",
     "@hookform/resolvers": "5.4.3",
     "@package/database": "workspace:*",
     "@prisma/client": "7.0.1",

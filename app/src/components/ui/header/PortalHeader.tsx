@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { IoLogOutOutline } from 'react-icons/io5'
+import { IoLogOutOutline, IoPersonCircleOutline } from 'react-icons/io5'
 
 import { RenacerLogo } from '../icons/RenacerLogo'
 import { ThemeToggle } from '../theme-toggle/ThemeToggle'
@@ -66,15 +66,26 @@ export function PortalHeader({ variant }: PortalHeaderProps) {
               />
 
               {variant === 'home' && (
-                <button
-                  aria-label="Cerrar sesión"
-                  className="focus-link-hover lg:text-primary lg:hover:bg-hover-overlay inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-white transition-[color,background-color] duration-200 hover:bg-white/10"
-                  title="Cerrar sesión"
-                  type="button"
-                  onClick={handleSignOut}
-                >
-                  <IoLogOutOutline size={20} />
-                </button>
+                <>
+                  <Link
+                    aria-label="Cuenta y seguridad"
+                    className="focus-link-hover lg:text-primary lg:hover:bg-hover-overlay inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-white transition-[color,background-color] duration-200 hover:bg-white/10"
+                    href="/cuenta"
+                    title="Cuenta y seguridad"
+                  >
+                    <IoPersonCircleOutline size={20} />
+                  </Link>
+
+                  <button
+                    aria-label="Cerrar sesión"
+                    className="focus-link-hover lg:text-primary lg:hover:bg-hover-overlay inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded text-white transition-[color,background-color] duration-200 hover:bg-white/10"
+                    title="Cerrar sesión"
+                    type="button"
+                    onClick={handleSignOut}
+                  >
+                    <IoLogOutOutline size={20} />
+                  </button>
+                </>
               )}
             </div>
           </div>

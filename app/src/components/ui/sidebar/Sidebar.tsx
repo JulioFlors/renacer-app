@@ -9,6 +9,7 @@ import {
   IoCloseOutline,
   IoHomeOutline,
   IoLogOutOutline,
+  IoPersonCircleOutline,
 } from 'react-icons/io5'
 import clsx from 'clsx'
 
@@ -128,6 +129,20 @@ export function Sidebar() {
                   >
                     <IoHomeOutline className="h-5 w-5" />
                     <span className="ml-2 font-semibold">Inicio</span>
+                  </Link>
+
+                  <Link
+                    aria-current={pathname === '/cuenta' ? 'page' : undefined}
+                    aria-label="Cuenta"
+                    className={clsx(
+                      'focus-sidebar-content justify-start! px-3 py-2',
+                      pathname === '/cuenta' && 'bg-hover-overlay',
+                    )}
+                    href="/cuenta"
+                    onClick={closeSidebar}
+                  >
+                    <IoPersonCircleOutline className="h-5 w-5" />
+                    <span className="ml-2 font-semibold">Cuenta</span>
                   </Link>
 
                   <ThemeToggle

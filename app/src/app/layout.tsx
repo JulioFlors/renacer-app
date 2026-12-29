@@ -1,11 +1,24 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 
 import './globals.css'
 import { Providers, ToastContainer } from '@/components'
 import { textFont } from '@/config'
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b283b' },
+  ],
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  applicationName: 'Finca Renacer',
+  appleWebApp: {
+    capable: true,
+    title: 'Renacer',
+    statusBarStyle: 'default',
+  },
   title: {
     template: 'Renacer | %s',
     default: 'Renacer',
